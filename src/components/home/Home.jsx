@@ -72,21 +72,11 @@ const openMenu = (submenu) =>
   window.dispatchEvent(new CustomEvent('mardan:open-menu', { detail: { submenu } }));
 
 // Hero timeline, in scroll pixels (keep in sync with .hero-pin-wrap height):
-//   0 … REVEAL        — список категорий разворачивается
-//   REVEAL … +HOLD    — hero держится на месте с полным списком
+//   0 … REVEAL        — hero листается, в списке виден только первый пункт
+//   REVEAL … +HOLD    — список раскрыт целиком, hero держится на месте
 //   затем             — следующий блок наезжает сверху
-//
-// На телефоне доли меньше: там прокрутка короткими движениями, и пока
-// список разворачивался целый экран, казалось, что страница не слушается.
-// Доли повторены в Home.css у .hero-pin-wrap — менять их нужно парой:
-//   компьютер 1 + 0.5 + 1 = 250vh, телефон 0.33 + 0.2 + 1 = 153vh.
-const МОБИЛЬНЫЙ = '(max-width: 768px)';
-
-const наТелефоне = () =>
-  typeof window !== 'undefined' && window.matchMedia(МОБИЛЬНЫЙ).matches;
-
-const HERO_REVEAL_PX = () => window.innerHeight * (наТелефоне() ? 0.33 : 1);
-const HERO_HOLD_PX = () => window.innerHeight * (наТелефоне() ? 0.2 : 0.5);
+const HERO_REVEAL_PX = () => window.innerHeight;
+const HERO_HOLD_PX = () => window.innerHeight * 0.5;
 const HERO_COVER_START_PX = () => HERO_REVEAL_PX() + HERO_HOLD_PX();
 const HERO_TOTAL_PX = () => HERO_COVER_START_PX() + window.innerHeight;
 
@@ -149,6 +139,24 @@ const HeroSection = ({
   hidden,
 }) => {
   const navigate = useNavigate();
+
+  // Высота одного пункта: на неё сдвигается свёрнутый список, чтобы снизу
+  // остался виден ровно первый пункт. Меряем после отрисовки и на каждом
+  // изменении размера окна — кегль пунктов зависит от ширины экрана.
+  const первыйПункт = useRef(null);
+  const [высотаПункта, setВысотаПункта] = useState(0);
+
+  useEffect(() => {
+    const измерить = () => {
+      if (первыйПункт.current) {
+        setВысотаПункта(первыйПункт.current.getBoundingClientRect().height);
+      }
+    };
+    измерить();
+    window.addEventListener('resize', измерить);
+    return () => window.removeEventListener('resize', измерить);
+  }, []);
+
   // Затемнение рисует псевдоэлемент, своего стиля в разметке у него нет —
   // поэтому цвет и силу передаём переменными на родителя.
   const сила = Number(heroOverlayStrength);
@@ -190,12 +198,24 @@ const HeroSection = ({
             )}
           </div>
         )}
-        <nav className="hero-section-menu">
+        {/* Список целиком лежит в обойме, которая его обрезает: свёрнутый
+            он сдвинут вниз так, что виден только первый пункт, а остальные
+            спрятаны ниже края. При раскрытии список выезжает снизу одним
+            движением — пункты не появляются каждый на своём месте.
+
+            Насколько сдвигать, знает только браузер: высота пункта зависит
+            от ширины экрана. Поэтому её измеряем и кладём в переменную. */}
+        <nav className={`hero-section-menu ${visibleCount > 1 ? 'is-open' : ''}`}>
+          <div
+            className="hero-section-menu-inner"
+            style={высотаПункта ? { '--hero-item-h': `${высотаПункта}px` } : undefined}
+          >
           {HERO_CATEGORIES.map((c, i) => (
             <button
               key={c.label}
+              ref={i === 0 ? первыйПункт : undefined}
               type="button"
-              className={`hero-nav-item ${i < visibleCount ? 'is-shown' : ''}`}
+              className="hero-nav-item"
               // Первый пункт можно выделить своим цветом — например,
               // когда вверху списка стоит акция. Пусто в админке —
               // берём цвет остальных пунктов.
@@ -205,6 +225,7 @@ const HeroSection = ({
               {c.label}
             </button>
           ))}
+          </div>
         </nav>
       </div>
     </div>
@@ -358,7 +379,10 @@ export default function Home() {
   useEffect(() => {
     const onScroll = () => {
       const progress = Math.min(1, Math.max(0, window.scrollY / HERO_REVEAL_PX()));
-      setVisibleCount(1 + Math.round(progress * (HERO_CATEGORIES.length - 1)));
+      // Пока hero листается, в списке стоит только первый пункт. Остальные
+      // выходят все разом, когда прокрутка дошла до конца: список
+      // раскрывается одним движением, а не вытягивается по пункту.
+      setVisibleCount(progress >= 1 ? HERO_CATEGORIES.length : 1);
       // Once the next block has fully covered the hero, drop it from the paint
       setHeroHidden(window.scrollY > HERO_TOTAL_PX());
     };
