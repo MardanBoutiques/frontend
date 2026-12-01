@@ -8,40 +8,22 @@ body {
   overflow-x: hidden;
 }
 
-/* Spacer reserving the scroll the pinned hero consumes (see Home.jsx):
-   100vh reveal + 50vh hold + 100vh for the next block to cover it.
-   На телефоне доли короче — см. @media ниже и те же числа в Home.jsx. */
+/* Hero занимает ровно экран и уезжает вверх вместе со страницей.
+   svh — высота экрана с адресной строкой: с ней кадр не пересчитывается,
+   когда прокрутка её прячет. Первая строка — запасная, для старых
+   браузеров без svh. */
 .hero-pin-wrap {
   position: relative;
   width: 100%;
-  height: 250vh;
+  height: 100vh;
+  height: 100svh;
 }
 
 .hero-fixed {
-  position: fixed;
-  inset: 0 0 auto 0;
-  /* Высота постоянная — по экрану С адресной строкой.
-
-     Раньше тут было dvh, то есть «сколько видно сейчас». На телефоне
-     видимая часть меняется: прокрутка прячет адресную строку, и рамка
-     подрастала примерно на одиннадцатую часть — вместе с ней ехали вниз
-     подпись и список категорий. Теперь рамка не меняется вовсе: когда
-     строка прячется, снизу просто открывается ещё кусочек фотографии,
-     а текст остаётся на месте.
-
-     Кадр ниже рамки не обрезаем: .hero-picture нарисована на полный
-     экран (lvh) и заполняет ту полосу, которая освобождается.
-
-     Первая строка — запасная, для браузеров без svh. */
-  height: 100vh;
-  height: 100svh;
+  position: absolute;
+  inset: 0;
   z-index: 1;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
-}
-
-.hero-fixed.is-hidden {
-  opacity: 0;
-  visibility: hidden;
+  overflow: hidden;
 }
 
 .hero-picture {
@@ -49,21 +31,7 @@ body {
   top: 0;
   left: 0;
   width: 100%;
-  /* Высота кадра не зависит от адресной строки телефона.
-
-     Рамка hero меряется в dvh — по видимой части экрана. Пока адресная
-     строка на месте, видимая часть меньше; прокрутка её прячет, рамка
-     подрастает, и фон под background-size: cover пересчитывается — кадр
-     «наезжает» примерно на одиннадцатую часть. Это и видно при первом
-     движении страницы.
-
-     Здесь высота всегда равна экрану без адресной строки (lvh), то есть
-     постоянна. Картинка не пересчитывается вовсе: когда строка прячется,
-     снизу просто открывается ещё кусочек того же кадра.
-
-     Первая строка — запасная, для браузеров без lvh. */
-  height: 100vh;
-  height: 100lvh;
+  height: 100%;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -204,11 +172,6 @@ body {
    стили заданы на общем классе, а не на теге, и снимают с кнопки её
    собственное оформление. */
 .hero-nav-item {
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  transform: translateY(10px);
-
   display: block;
   width: fit-content;
   padding: 3px 0;
@@ -225,19 +188,7 @@ body {
   text-decoration: none;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
   cursor: pointer;
-  transition: opacity 0.45s ease, max-height 0.45s ease, transform 0.45s ease;
-}
-
-.hero-nav-item.is-shown {
-  max-height: 3.5rem;
-  opacity: 1;
-  transform: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-nav-item {
-    transition: none;
-  }
+  transition: opacity 0.2s ease;
 }
 
 .hero-nav-item:hover {

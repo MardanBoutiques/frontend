@@ -40,12 +40,13 @@ function iconsDark() {
   });
 }
 
-const listener2 = () => {
+// Значки шапки светлые, пока на экране hero, и тёмные дальше. Раньше это
+// тоже считалось на каждое движение прокрутки; теперь — по метке сцены.
+const значкиШапки = (темно) => {
   const navbar = document.querySelector("#navbar-home");
   if (!navbar) return;
 
-  // Icons stay light while the pinned hero is on screen, then go dark
-  if (window.scrollY > HERO_COVER_START_PX()) {
+  if (темно) {
     iconsDark();
   } else {
     iconsWhite();
@@ -71,14 +72,9 @@ const HERO_CATEGORIES = [
 const openMenu = (submenu) =>
   window.dispatchEvent(new CustomEvent('mardan:open-menu', { detail: { submenu } }));
 
-// Hero timeline, in scroll pixels (keep in sync with .hero-pin-wrap height):
-//   0 … REVEAL        — список категорий разворачивается
-//   REVEAL … +HOLD    — hero держится на месте с полным списком
-//   затем             — следующий блок наезжает сверху
-const HERO_REVEAL_PX = () => window.innerHeight;
-const HERO_HOLD_PX = () => window.innerHeight * 0.5;
-const HERO_COVER_START_PX = () => HERO_REVEAL_PX() + HERO_HOLD_PX();
-const HERO_TOTAL_PX = () => HERO_COVER_START_PX() + window.innerHeight;
+// Hero занимает ровно экран и уезжает вверх вместе со страницей.
+// Закрепления и сцены с постепенным раскрытием списка больше нет:
+// прокрутка идёт один к одному за пальцем, как на обычной странице.
 
 // Из админки приходит ключ шрифта, а не название семейства: подставлять в
 // стиль страницы строку из базы нельзя. Ключу соответствует класс, описанный
@@ -135,8 +131,7 @@ const HeroSection = ({
   heroOverlayStrength,
   heroOverlayTopColor,
   heroOverlayTopStrength,
-  visibleCount,
-  hidden,
+  heroRef,
 }) => {
   const navigate = useNavigate();
   // Затемнение рисует псевдоэлемент, своего стиля в разметке у него нет —
@@ -155,8 +150,8 @@ const HeroSection = ({
   };
 
   return (
-    <div className="hero-pin-wrap">
-      <div className={`hero-fixed ${hidden ? 'is-hidden' : ''}`}>
+    <div className="hero-pin-wrap" ref={heroRef}>
+      <div className="hero-fixed">
         <div className={`hero-picture ${фон.className}`} style={heroStyle}></div>
         {/* Заголовок, подзаголовок, их цвета и шрифт задаются в админке.
             Пустые строки не выводим вовсе, чтобы не оставлять отступ. */}
@@ -185,7 +180,7 @@ const HeroSection = ({
             <button
               key={c.label}
               type="button"
-              className={`hero-nav-item ${i < visibleCount ? 'is-shown' : ''}`}
+              className="hero-nav-item"
               // Первый пункт можно выделить своим цветом — например,
               // когда вверху списка стоит акция. Пусто в админке —
               // берём цвет остальных пунктов.
@@ -340,27 +335,27 @@ export default function Home() {
   const [giftBoxImage, setGiftBoxImage] = useState(null);
   // Hero держит экран, пока прокрутка разворачивает список категорий:
   // 1 категория в самом верху → все к концу закреплённого участка.
-  const [visibleCount, setVisibleCount] = useState(1);
-  const [heroHidden, setHeroHidden] = useState(false);
+  const heroRef = useRef(null);
 
   const heroSlot = images.find(img => img.image_type === 'hero');
 
   useEffect(() => {
-    const onScroll = () => {
-      const progress = Math.min(1, Math.max(0, window.scrollY / HERO_REVEAL_PX()));
-      // Пока hero листается, в списке стоит только первый пункт. Остальные
-      // выходят все разом, когда прокрутка дошла до конца.
-      setVisibleCount(progress >= 1 ? HERO_CATEGORIES.length : 1);
-      // Once the next block has fully covered the hero, drop it from the paint
-      setHeroHidden(window.scrollY > HERO_TOTAL_PX());
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
+    // Значки шапки светлые, пока на экране hero, и тёмные дальше. Считает
+    // это браузер сам, когда hero уходит с экрана, — обработчика на каждое
+    // движение прокрутки нет: именно он делал прокрутку тяжёлой.
+    const элемент = heroRef.current;
+    if (!элемент || typeof IntersectionObserver === 'undefined') {
+      значкиШапки(false);
+      return undefined;
+    }
+
+    const наблюдатель = new IntersectionObserver(
+      ([запись]) => значкиШапки(!запись.isIntersecting),
+      { threshold: 0 }
+    );
+    наблюдатель.observe(элемент);
+
+    return () => наблюдатель.disconnect();
   }, []);
 
   useEffect(() => {
@@ -388,13 +383,6 @@ export default function Home() {
 
     fetchImages();
     fetchGiftBox();
-
-    window.addEventListener("scroll", listener2);
-    listener2();
-
-    return () => {
-      window.removeEventListener("scroll", listener2);
-    };
   }, []);
 
   return (
@@ -419,8 +407,7 @@ export default function Home() {
         heroOverlayStrength={heroSlot?.overlay_strength}
         heroOverlayTopColor={heroSlot?.overlay_top_color || ''}
         heroOverlayTopStrength={heroSlot?.overlay_top_strength}
-        visibleCount={visibleCount}
-        hidden={heroHidden}
+        heroRef={heroRef}
       />
       <HomeSections images={images} giftBoxImage={giftBoxImage} />
     </>
