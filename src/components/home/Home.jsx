@@ -75,8 +75,18 @@ const openMenu = (submenu) =>
 //   0 … REVEAL        — список категорий разворачивается
 //   REVEAL … +HOLD    — hero держится на месте с полным списком
 //   затем             — следующий блок наезжает сверху
-const HERO_REVEAL_PX = () => window.innerHeight;
-const HERO_HOLD_PX = () => window.innerHeight * 0.5;
+//
+// На телефоне доли меньше: там прокрутка короткими движениями, и пока
+// список разворачивался целый экран, казалось, что страница не слушается.
+// Доли повторены в Home.css у .hero-pin-wrap — менять их нужно парой:
+//   компьютер 1 + 0.5 + 1 = 250vh, телефон 0.33 + 0.2 + 1 = 153vh.
+const МОБИЛЬНЫЙ = '(max-width: 768px)';
+
+const наТелефоне = () =>
+  typeof window !== 'undefined' && window.matchMedia(МОБИЛЬНЫЙ).matches;
+
+const HERO_REVEAL_PX = () => window.innerHeight * (наТелефоне() ? 0.33 : 1);
+const HERO_HOLD_PX = () => window.innerHeight * (наТелефоне() ? 0.2 : 0.5);
 const HERO_COVER_START_PX = () => HERO_REVEAL_PX() + HERO_HOLD_PX();
 const HERO_TOTAL_PX = () => HERO_COVER_START_PX() + window.innerHeight;
 
