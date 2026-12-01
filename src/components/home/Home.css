@@ -9,7 +9,8 @@ body {
 }
 
 /* Spacer reserving the scroll the pinned hero consumes (see Home.jsx):
-   100vh reveal + 50vh hold + 100vh for the next block to cover it */
+   100vh reveal + 50vh hold + 100vh for the next block to cover it.
+   На телефоне доли короче — см. @media ниже и те же числа в Home.jsx. */
 .hero-pin-wrap {
   position: relative;
   width: 100%;
@@ -184,39 +185,16 @@ body {
 
 /* Category list over the hero: anchored to the bottom, so items unfolding
    below "Новинки" push the whole list upward. */
-/* Обойма: держит список целиком и обрезает всё, что ниже её края.
-   Нижний край совпадает с тем местом, где стоит первый пункт. */
 .hero-section-menu {
   position: absolute;
-  bottom: var(--spacing-10);
+  /* Ниже, чем отступ подписи: список должен почти доходить до нижнего
+     края кадра, иначе последний пункт висит заметно выше низа. */
+  bottom: var(--spacing-06);
   left: var(--spacing-10);
   z-index: 10;
-  overflow: hidden;
-  /* Обойма занимает высоту всего списка, но пустая её часть не должна
-     перехватывать нажатия по фотографии */
-  pointer-events: none;
-}
-
-.hero-section-menu-inner {
   display: flex;
   flex-direction: column;
   gap: 0;
-  pointer-events: auto;
-  /* Свёрнутый список сдвинут вниз на всю свою высоту, кроме первого
-     пункта: он один и остаётся виден у нижнего края обоймы, остальные
-     спрятаны под ним. При раскрытии список выезжает снизу. */
-  transform: translateY(calc(100% - var(--hero-item-h, 2.4rem)));
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.hero-section-menu.is-open .hero-section-menu-inner {
-  transform: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-section-menu-inner {
-    transition: none;
-  }
 }
 
 
@@ -226,6 +204,11 @@ body {
    стили заданы на общем классе, а не на теге, и снимают с кнопки её
    собственное оформление. */
 .hero-nav-item {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(10px);
+
   display: block;
   width: fit-content;
   padding: 3px 0;
@@ -242,7 +225,19 @@ body {
   text-decoration: none;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
   cursor: pointer;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.45s ease, max-height 0.45s ease, transform 0.45s ease;
+}
+
+.hero-nav-item.is-shown {
+  max-height: 3.5rem;
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-nav-item {
+    transition: none;
+  }
 }
 
 .hero-nav-item:hover {
@@ -459,7 +454,7 @@ body {
   }
 
   .hero-section-menu {
-    bottom: var(--spacing-06);
+    bottom: var(--spacing-04);
     left: var(--spacing-06);
   }
 
