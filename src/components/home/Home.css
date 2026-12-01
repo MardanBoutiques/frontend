@@ -53,6 +53,27 @@ body {
   z-index: 1;
 }
 
+/* Заливка в левом верхнем углу, где лежат заголовок и подзаголовок.
+
+   Отдельная от нижней намеренно: снимок бывает тёмным внизу и светлым
+   вверху, и одной заливкой на оба угла не обойтись. По умолчанию сила
+   равна нулю — пока её не включат в админке, ничего не рисуется. */
+.hero-picture::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    70% 55% at 0% 0%,
+    color-mix(in srgb, var(--hero-overlay-top, #000000) 70%, transparent) 0%,
+    color-mix(in srgb, var(--hero-overlay-top, #000000) 40%, transparent) 35%,
+    color-mix(in srgb, var(--hero-overlay-top, #000000) 15%, transparent) 55%,
+    transparent 75%
+  );
+  opacity: var(--hero-overlay-top-strength, 0);
+  pointer-events: none;
+  z-index: 1;
+}
+
 /* Затемнение только в левом нижнем углу, где стоит список категорий:
    сплошная вуаль глушила бы весь кадр, а без неё белые пункты теряются
    на светлых участках фото. */

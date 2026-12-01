@@ -133,6 +133,8 @@ const HeroSection = ({
   heroSubtitleSize,
   heroOverlayColor,
   heroOverlayStrength,
+  heroOverlayTopColor,
+  heroOverlayTopStrength,
   visibleCount,
   hidden,
 }) => {
@@ -140,6 +142,7 @@ const HeroSection = ({
   // Затемнение рисует псевдоэлемент, своего стиля в разметке у него нет —
   // поэтому цвет и силу передаём переменными на родителя.
   const сила = Number(heroOverlayStrength);
+  const силаСверху = Number(heroOverlayTopStrength);
   // Фото для компьютера и для телефона приходят из админки отдельно;
   // какое показать, решает медиазапрос в index.css.
   const фон = adaptiveBackgroundFor(heroSlot);
@@ -147,6 +150,8 @@ const HeroSection = ({
     ...(фон.style || {}),
     ...(heroOverlayColor ? { '--hero-overlay': heroOverlayColor } : {}),
     '--hero-overlay-strength': Number.isFinite(сила) ? сила / 100 : 1,
+    ...(heroOverlayTopColor ? { '--hero-overlay-top': heroOverlayTopColor } : {}),
+    '--hero-overlay-top-strength': Number.isFinite(силаСверху) ? силаСверху / 100 : 0,
   };
 
   return (
@@ -410,6 +415,8 @@ export default function Home() {
         heroSubtitleSize={heroSlot?.subtitle_size}
         heroOverlayColor={heroSlot?.overlay_color || ''}
         heroOverlayStrength={heroSlot?.overlay_strength}
+        heroOverlayTopColor={heroSlot?.overlay_top_color || ''}
+        heroOverlayTopStrength={heroSlot?.overlay_top_strength}
         visibleCount={visibleCount}
         hidden={heroHidden}
       />
