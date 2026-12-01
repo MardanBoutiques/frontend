@@ -8,22 +8,40 @@ body {
   overflow-x: hidden;
 }
 
-/* Hero занимает ровно экран и уезжает вверх вместе со страницей.
+/* Два экрана: первый hero стоит на месте и выпускает пункты списка,
+   второй — уезжает вверх вместе со страницей.
+
    svh — высота экрана с адресной строкой: с ней кадр не пересчитывается,
-   когда прокрутка её прячет. Первая строка — запасная, для старых
+   когда прокрутка её прячет. Первые строки — запасные, для старых
    браузеров без svh. */
 .hero-pin-wrap {
   position: relative;
   width: 100%;
-  height: 100vh;
-  height: 100svh;
+  height: 200vh;
+  height: 200svh;
 }
 
+/* Держит кадр на месте сам браузер: sticky не требует ни скрипта, ни
+   пересчёта на каждом кадре прокрутки. */
 .hero-fixed {
-  position: absolute;
-  inset: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
   z-index: 1;
   overflow: hidden;
+}
+
+/* Метки появления пунктов: ширины и высоты нет, видно их не должно быть.
+   Делят первый экран на столько долей, сколько пунктов в списке. */
+.hero-mark {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  visibility: hidden;
+  top: calc(100svh * var(--mark) / 7);
 }
 
 .hero-picture {
@@ -172,6 +190,13 @@ body {
    стили заданы на общем классе, а не на теге, и снимают с кнопки её
    собственное оформление. */
 .hero-nav-item {
+  /* Пока не вышел — не занимает места и стоит ниже своего места:
+     так каждый следующий пункт как будто вытягивается снизу. */
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(12px);
+
   display: block;
   width: fit-content;
   padding: 3px 0;
@@ -188,7 +213,19 @@ body {
   text-decoration: none;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
   cursor: pointer;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.45s ease, max-height 0.45s ease, transform 0.45s ease;
+}
+
+.hero-nav-item.is-shown {
+  max-height: 3.5rem;
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-nav-item {
+    transition: none;
+  }
 }
 
 .hero-nav-item:hover {

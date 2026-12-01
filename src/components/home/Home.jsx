@@ -72,9 +72,13 @@ const HERO_CATEGORIES = [
 const openMenu = (submenu) =>
   window.dispatchEvent(new CustomEvent('mardan:open-menu', { detail: { submenu } }));
 
-// Hero занимает ровно экран и уезжает вверх вместе со страницей.
-// Закрепления и сцены с постепенным раскрытием списка больше нет:
-// прокрутка идёт один к одному за пальцем, как на обычной странице.
+// Hero держится на месте первый экран прокрутки, пока снизу один за
+// другим выходят пункты списка, и только потом уезжает вверх.
+//
+// Держит его браузер — обычным sticky, а не скриптом. Моменты появления
+// пунктов ловят невидимые метки: браузер сам сообщает, когда метка ушла
+// выше верхнего края. Обработчика на каждое движение прокрутки нет
+// намеренно — именно он делал прокрутку тяжёлой.
 
 // Из админки приходит ключ шрифта, а не название семейства: подставлять в
 // стиль страницы строку из базы нельзя. Ключу соответствует класс, описанный
@@ -132,6 +136,8 @@ const HeroSection = ({
   heroOverlayTopColor,
   heroOverlayTopStrength,
   heroRef,
+  метки,
+  видно,
 }) => {
   const navigate = useNavigate();
   // Затемнение рисует псевдоэлемент, своего стиля в разметке у него нет —
@@ -151,6 +157,15 @@ const HeroSection = ({
 
   return (
     <div className="hero-pin-wrap" ref={heroRef}>
+      {/* Метки появления пунктов: стоят через равные доли первого экрана */}
+      {HERO_CATEGORIES.slice(1).map((c, i) => (
+        <div
+          key={c.label}
+          className="hero-mark"
+          style={{ '--mark': i + 1 }}
+          ref={(эл) => { метки.current[i] = эл; }}
+        />
+      ))}
       <div className="hero-fixed">
         <div className={`hero-picture ${фон.className}`} style={heroStyle}></div>
         {/* Заголовок, подзаголовок, их цвета и шрифт задаются в админке.
@@ -180,7 +195,7 @@ const HeroSection = ({
             <button
               key={c.label}
               type="button"
-              className="hero-nav-item"
+              className={`hero-nav-item ${i < видно ? 'is-shown' : ''}`}
               // Первый пункт можно выделить своим цветом — например,
               // когда вверху списка стоит акция. Пусто в админке —
               // берём цвет остальных пунктов.
@@ -336,13 +351,34 @@ export default function Home() {
   // Hero держит экран, пока прокрутка разворачивает список категорий:
   // 1 категория в самом верху → все к концу закреплённого участка.
   const heroRef = useRef(null);
+  // Сколько пунктов списка уже вышло. Первый виден всегда.
+  const [видно, setВидно] = useState(1);
+  const метки = useRef([]);
 
   const heroSlot = images.find(img => img.image_type === 'hero');
 
   useEffect(() => {
+    // Пункт выходит, когда его метка уходит выше верхнего края экрана.
+    // Прокрутили обратно — метка возвращается, и пункт уходит следом.
+    const наблюдатели = метки.current.map((эл, i) => {
+      if (!эл) return null;
+      const наблюдатель = new IntersectionObserver(
+        ([запись]) => {
+          const прошли = запись.boundingClientRect.top <= 0;
+          setВидно((прежде) => (прошли ? Math.max(прежде, i + 2) : Math.min(прежде, i + 1)));
+        },
+        { threshold: 0 }
+      );
+      наблюдатель.observe(эл);
+      return наблюдатель;
+    });
+
+    return () => наблюдатели.forEach((н) => н && н.disconnect());
+  }, []);
+
+  useEffect(() => {
     // Значки шапки светлые, пока на экране hero, и тёмные дальше. Считает
-    // это браузер сам, когда hero уходит с экрана, — обработчика на каждое
-    // движение прокрутки нет: именно он делал прокрутку тяжёлой.
+    // это браузер сам, когда hero уходит с экрана.
     const элемент = heroRef.current;
     if (!элемент || typeof IntersectionObserver === 'undefined') {
       значкиШапки(false);
@@ -408,6 +444,8 @@ export default function Home() {
         heroOverlayTopColor={heroSlot?.overlay_top_color || ''}
         heroOverlayTopStrength={heroSlot?.overlay_top_strength}
         heroRef={heroRef}
+        метки={метки}
+        видно={видно}
       />
       <HomeSections images={images} giftBoxImage={giftBoxImage} />
     </>
