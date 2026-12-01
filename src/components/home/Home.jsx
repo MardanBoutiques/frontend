@@ -59,7 +59,6 @@ const listener2 = () => {
 // Пункт либо ведёт сразу в каталог, либо открывает нужное подменю:
 // без подменю открывать меню бессмысленно — выглядит как «ничего не нажалось»
 const HERO_CATEGORIES = [
-  { label: 'BLACK FRIDAY', to: '/catalogue?category=sale' },
   { label: 'Новые поступления', to: '/catalogue?category=new' },
   { label: 'Костюмы', submenu: 'clothing' },
   { label: 'Пиджаки', submenu: 'clothing' },
@@ -182,8 +181,9 @@ const HeroSection = ({
               key={c.label}
               type="button"
               className={`hero-nav-item ${i < visibleCount ? 'is-shown' : ''}`}
-              // Первый пункт можно выделить своим цветом: сейчас это
-              // BLACK FRIDAY. Пусто — берём цвет остальных пунктов.
+              // Первый пункт можно выделить своим цветом — например,
+              // когда вверху списка стоит акция. Пусто в админке —
+              // берём цвет остальных пунктов.
               style={цвет((i === 0 && heroFirstCategoryColor) || heroCategoriesColor)}
               onClick={() => (c.to ? navigate(c.to) : openMenu(c.submenu))}
             >
