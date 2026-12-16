@@ -1,6 +1,6 @@
 import React, { Suspense, lazy } from "react";
 import "./App.css";
-import { BrowserRouter, Route, Routes, Navigate, useSearchParams, useLocation } from "react-router-dom";
+import { BrowserRouter, Route, Routes, Navigate, useSearchParams } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 
 import Home from "./components/home/Home";
@@ -28,17 +28,6 @@ function CatalogueGuard() {
   const category = searchParams.get("category");
   if (!category) return <Navigate to="/" replace />;
   return <Catalogue />;
-}
-
-/* Страница для ссылки в профиле стоит особняком: на неё приходят из
-   Instagram за тремя кнопками, а не за сайтом. Поэтому ни шапки, ни
-   подвала — только три блока во весь экран. */
-const ОТДЕЛЬНЫЕ_СТРАНИЦЫ = ['/taplink'];
-
-function SiteFooter() {
-  const { pathname } = useLocation();
-  if (ОТДЕЛЬНЫЕ_СТРАНИЦЫ.includes(pathname)) return null;
-  return <Footer />;
 }
 
 function App() {
@@ -80,7 +69,7 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>
-        <SiteFooter />
+        <Footer />
       </BrowserRouter>
     </CartProvider>
   );
