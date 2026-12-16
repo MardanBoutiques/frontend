@@ -40,6 +40,8 @@ const ССЫЛКИ = [
     значок: ЗначокWhatsApp,
     подпись: "WhatsApp Almaty",
     фото: "/almaty-winter-2.jpg",
+    // Кадр приподнят над нижним краем: внизу снимка пустая мостовая
+    позиция: "center 90%",
     href: "https://wa.me/77071651862",
   },
   {
@@ -47,6 +49,7 @@ const ССЫЛКИ = [
     значок: ЗначокWhatsApp,
     подпись: "WhatsApp Astana",
     фото: "/astana-winter.jpg",
+    позиция: "center 90%",
     href: "https://wa.me/77712699645",
   },
 ];
@@ -54,7 +57,8 @@ const ССЫЛКИ = [
 const Taplink = () => (
   <div className="taplink-page">
       <div className="taplink-grid">
-        {ССЫЛКИ.map(({ id, значок: Значок, значокЛого, подпись, примечание, фото, href }) => (
+        {ССЫЛКИ.map(({ id, значок: Значок, значокЛого, подпись, примечание,
+                       фото, позиция, href }) => (
           <a
             key={id}
             className="tap-card"
@@ -66,7 +70,10 @@ const Taplink = () => (
                 строка оборвалась бы на первом же */}
             <div
               className="tap-card-photo"
-              style={фото ? { backgroundImage: `url("${фото}")` } : undefined}
+              style={фото ? {
+                backgroundImage: `url("${фото}")`,
+                ...(позиция ? { backgroundPosition: позиция } : {}),
+              } : undefined}
             />
 
             <div className="tap-card-info">
