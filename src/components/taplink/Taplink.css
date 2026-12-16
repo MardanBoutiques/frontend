@@ -1,0 +1,161 @@
+/* ── Страница ──
+   Шапки нет: страница отдельная, под ссылку в профиле.
+   Фон белый — он виден в зазорах между блоками и под ними. */
+.taplink-page {
+  background: #fff;
+}
+
+/* ── Сетка ──
+   На компьютере три карточки в ряд во всю высоту экрана, на телефоне —
+   три прямоугольника друг под другом. */
+.taplink-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  height: 100vh;
+  height: 100svh;
+}
+
+@media (max-width: 768px) {
+  .taplink-grid {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+}
+
+/* ── Карточка ── */
+.tap-card {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  height: 100%;
+  text-decoration: none;
+  background: var(--color-navy);
+}
+
+@media (max-width: 768px) {
+  /* Прямоугольник: высота в треть экрана, чтобы три блока читались
+     как список и помещались целиком */
+  .tap-card {
+    /* Три блока ровно на экран: без шапки делить не с кем */
+    height: calc(100vh / 3);
+    height: calc(100svh / 3);
+    min-height: 200px;
+  }
+}
+
+.tap-card-photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  /* Кадр прижат к низу: внизу снимков стоят бутики и ёлки, их и нужно
+     видеть, а лишнее подрезается сверху, по небу. */
+  background-position: center bottom;
+  background-repeat: no-repeat;
+}
+
+.tap-card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Затемнение, чтобы подпись читалась на любом снимке. Доли повторяют
+   карточку бутика: плотная часть держится до трети высоты. */
+.tap-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.78) 0%,
+    rgba(0, 0, 0, 0.55) 18%,
+    rgba(0, 0, 0, 0.2) 42%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* ── Подпись ──
+   Значок слева, текст справа — поэтому строка, а не столбец, как у бутиков. */
+.tap-card-info {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 28px 32px;
+  z-index: 1;
+  pointer-events: none;
+  text-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.9),
+    0 2px 18px rgba(0, 0, 0, 0.7);
+}
+
+/* Значок стоит внутри строки с подписью: при центрированном тексте
+   из двух строк заголовок иначе уезжает от значка на ширину длинной
+   строки, и значок оказывается сам по себе слева. */
+.tap-card-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: #fff;
+  /* На кегль подписи: значок не должен спорить с текстом размером */
+  width: 22px;
+  height: 22px;
+  margin-right: 10px;
+}
+
+.tap-card-icon svg,
+.tap-card-logo {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6));
+}
+
+/* Монограмма мельче знака WhatsApp по рисунку, поэтому коробка крупнее:
+   так оба значка весят в строке одинаково. */
+.tap-card-icon.is-logo {
+  width: 26px;
+  height: 26px;
+}
+
+.tap-card-logo {
+  object-fit: contain;
+  display: block;
+}
+
+.tap-card-text {
+  display: flex;
+  flex-direction: column;
+  /* Подписи по центру — и строка целиком, и обе её строки между собой */
+  align-items: center;
+  text-align: center;
+}
+
+.tap-card-title {
+  display: flex;
+  align-items: center;
+  font-size: var(--fs-base);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--lh-tight);
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.tap-card-note {
+  font-size: var(--fs-base);
+  font-weight: var(--font-weight-light);
+  line-height: var(--lh-tight);
+  color: rgba(255, 255, 255, 0.9);
+  margin-top: 2px;
+}
+
+.tap-card:hover .tap-card-info {
+  opacity: 0.85;
+}
+
+.tap-card-info {
+  transition: opacity 0.2s ease;
+}

@@ -1,6 +1,6 @@
 import React, { Suspense, lazy } from "react";
 import "./App.css";
-import { BrowserRouter, Route, Routes, Navigate, useSearchParams } from "react-router-dom";
+import { BrowserRouter, Route, Routes, Navigate, useSearchParams, useLocation } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 
 import Home from "./components/home/Home";
@@ -11,6 +11,7 @@ import GiftBox from "./components/giftbox/GiftBox";
 import GiftCard from "./components/giftcard/GiftCard";
 import GiftGuide from "./components/giftguide/GiftGuide";
 import Stores from "./components/stores/Stores";
+import Taplink from "./components/taplink/Taplink";
 import Footer from "./components/footer/Footer";
 import About from "./components/about/About";
 import SupportLayout from "./components/support/SupportLayout";
@@ -27,6 +28,17 @@ function CatalogueGuard() {
   const category = searchParams.get("category");
   if (!category) return <Navigate to="/" replace />;
   return <Catalogue />;
+}
+
+/* Страница для ссылки в профиле стоит особняком: на неё приходят из
+   Instagram за тремя кнопками, а не за сайтом. Поэтому ни шапки, ни
+   подвала — только три блока во весь экран. */
+const ОТДЕЛЬНЫЕ_СТРАНИЦЫ = ['/taplink'];
+
+function SiteFooter() {
+  const { pathname } = useLocation();
+  if (ОТДЕЛЬНЫЕ_СТРАНИЦЫ.includes(pathname)) return null;
+  return <Footer />;
 }
 
 function App() {
@@ -47,6 +59,7 @@ function App() {
           <Route path="/giftbox" element={<GiftBox />} />
           <Route path="/giftcard" element={<GiftCard />} />
           <Route path="/gift-guide" element={<GiftGuide />} />
+          <Route path="/taplink" element={<Taplink />} />
           <Route path="/stores" element={<Stores />} />
           <Route path="/stores/:storeId" element={<Stores />} />
           <Route path="/about" element={<About />} />
@@ -67,7 +80,7 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>
-        <Footer />
+        <SiteFooter />
       </BrowserRouter>
     </CartProvider>
   );
