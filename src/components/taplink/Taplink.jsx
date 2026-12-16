@@ -39,7 +39,7 @@ const ССЫЛКИ = [
     id: "wa-almaty",
     значок: ЗначокWhatsApp,
     подпись: "WhatsApp Almaty",
-    фото: "/almaty-winter.jpg",
+    фото: "/almaty-winter-2.jpg",
     href: "https://wa.me/77071651862",
   },
   {
